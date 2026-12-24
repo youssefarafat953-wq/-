@@ -1,66 +1,68 @@
-=== manifest.json ===
-{
-  "name": "ماركتنج كده كده",
-  "short_name": "ماركتنج كده كده",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
-  "lang": "ar",
-  "dir": "rtl",
-  "icons": [
-    {
-      "src": "https://marketing-keda-keda.vercel.app/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://marketing-keda-keda.vercel.app/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ماركتنج كده كده</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; line-height: 1.6; }
+    header { padding: 28px 20px; text-align: center; border-bottom: 1px solid #1e293b; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p.sub { margin: 0 auto; max-width: 640px; color: #cbd5e1; }
+    main { max-width: 720px; margin: 28px auto; padding: 0 16px; }
+    .card { background: #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%; padding: 12px; border-radius: 10px;
+      border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px;
     }
-  ]
-}
-
-=== sw.js ===
-const CACHE_NAME = 'marketing-keda-keda-v1';
-const ASSETS = ['/', '/index.html', '/manifest.json'];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  );
-});
-
-=== index.html (inside <head>) ===
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0f172a">
-
-=== index.html (before </body>) ===
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    button {
+      margin-top: 16px; width: 100%; padding: 14px; border: 0; border-radius: 10px;
+      background: #16a34a; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .msg { margin-top: 12px; padding: 12px; border-radius: 10px; background: #14532d; color: #dcfce7; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ماركتنج كده كده</h1>
+    <p class="sub">منصة لتسويق وبيع منتجات الفرز الثالث من شركة بي.تك بالعمولة — قدّم منتجك لنتولى تسويقه وإتمام بيعه نيابةً عنك.</p>
+  </header>
+  <main>
+    <div class="card">
+      <h2>قدم منتجك الآن</h2>
+      <form id="productForm">
+        <label for="sellerName">اسم البائع</label>
+        <input id="sellerName" type="text" required placeholder="اكتب اسمك">
+        <label for="phone">رقم الهاتف / واتساب</label>
+        <input id="phone" type="tel" required placeholder="01xxxxxxxxx">
+        <label for="category">نوع المنتج</label>
+        <select id="category">
+          <option>أجهزة منزلية (فرز ثالث)</option>
+          <option>شاشات وإلكترونيات</option>
+          <option>أخرى</option>
+        </select>
+        <label for="details">تفاصيل المنتج والسعر المطلوب</label>
+        <textarea id="details" rows="4" required placeholder="الحالة، الموديل، السعر..."></textarea>
+        <button type="submit">إرسال الطلب</button>
+        <div class="msg" id="msg">تم تسجيل طلبك مبدئيًا، تواصل معنا لإكمال المعاينة.</div>
+      </form>
+    </div>
+  </main>
+  <script>
+    document.getElementById('productForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.getElementById('msg').style.display = 'block';
+      this.reset();
     });
-  }
-</script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
