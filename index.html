@@ -9,14 +9,41 @@
     .card { max-width: 520px; width: 100%; background: #1e293b; border-radius: 16px; padding: 28px; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
     h1 { margin: 0 0 12px; font-size: 28px; color: #38bdf8; }
     p { line-height: 1.8; color: #cbd5e1; margin: 0 0 20px; }
-    a { display: inline-block; background: #22c55e; color: #052e16; text-decoration: none; font-weight: bold; padding: 12px 22px; border-radius: 10px; }
+    .btn { display: inline-block; background: #22c55e; color: #052e16; text-decoration: none; font-weight: bold; padding: 12px 22px; border-radius: 10px; border: 0; cursor: pointer; font-size: 16px; }
+    form { display: none; text-align: right; margin-top: 20px; gap: 12px; flex-direction: column; }
+    form.open { display: flex; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-family: inherit; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>ماركتنج كده كده</h1>
     <p>منصة لتسويق وبيع المنتجات بالعمولة: قدم منتجك وسنتولى تسويقه وإتمام بيعه نيابةً عنك.</p>
-    <a href="#contact">قدم منتجك الآن</a>
+    <button class="btn" type="button" onclick="toggleForm()">قدم منتجك الآن</button>
+
+    <form id="contact" onsubmit="sendWhatsApp(event)">
+      <input type="text" id="seller" placeholder="اسمك أو اسم النشاط" required />
+      <input type="text" id="product" placeholder="اسم المنتج وحالته" required />
+      <textarea id="notes" rows="3" placeholder="السعر المطلوب أو تفاصيل إضافية"></textarea>
+      <button class="btn" type="submit">إرسال الطلب عبر واتساب</button>
+    </form>
   </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "201000000000";
+    function toggleForm() {
+      const form = document.getElementById("contact");
+      form.classList.toggle("open");
+      form.scrollIntoView({ behavior: "smooth" });
+    }
+    function sendWhatsApp(e) {
+      e.preventDefault();
+      const seller = document.getElementById("seller").value.trim();
+      const product = document.getElementById("product").value.trim();
+      const notes = document.getElementById("notes").value.trim();
+      const text = `طلب تقديم منتج - ماركتنج كده كده%0Aالاسم: ${encodeURIComponent(seller)}%0Aالمنتج: ${encodeURIComponent(product)}%0Aالتفاصيل: ${encodeURIComponent(notes)}`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank");
+    }
+  </script>
 </body>
 </html>
